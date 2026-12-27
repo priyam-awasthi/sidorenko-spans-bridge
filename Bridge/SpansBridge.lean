@@ -75,17 +75,75 @@ def pairIndex : Sidorenko.Pair → Fin 33
   | _ => 0
 
 theorem pairIndex_spec : ∀ e ∈ Sidorenko.allowed,
-    pairVertices (pairIndex e) = pairToFinset e := by decide
+    pairVertices (pairIndex e) = pairToFinset e := by
+  intro e he
+  simp only [Sidorenko.allowed, List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 theorem pairIndex_sep_one : ∀ e ∈ Sidorenko.allowed,
-    separationCount (pairIndex e) = 1 := by decide
+    separationCount (pairIndex e) = 1 := by
+  intro e he
+  simp only [Sidorenko.allowed, List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 theorem pairIndex_injective_on_allowed :
     ∀ e ∈ Sidorenko.allowed, ∀ f ∈ Sidorenko.allowed,
-      pairIndex e = pairIndex f → e = f := by decide
+      pairIndex e = pairIndex f → e = f := by
+  intro e he f hf heq
+  have hset : pairToFinset e = pairToFinset f := by
+    rw [← pairIndex_spec e he, ← pairIndex_spec f hf, heq]
+  have hse := Sidorenko.allowed_member_sorted e he
+  have hsf := Sidorenko.allowed_member_sorted f hf
+  have hmem1 : e.1 ∈ pairToFinset f := hset ▸ (by simp [pairToFinset])
+  have hmem2 : e.2 ∈ pairToFinset f := hset ▸ (by simp [pairToFinset])
+  simp only [pairToFinset, Finset.mem_insert, Finset.mem_singleton] at hmem1 hmem2
+  rcases e with ⟨a, b⟩; rcases f with ⟨c, d⟩
+  change a < b at hse; change c < d at hsf
+  simp only [Prod.mk.injEq]
+  rcases hmem1 with rfl | rfl <;> rcases hmem2 with h | h
+  · exfalso; subst h; exact Nat.lt_irrefl _ hse
+  · exact ⟨rfl, h⟩
+  · exfalso; subst h; exact Nat.lt_asymm hse hsf
+  · exfalso; subst h; exact Nat.lt_irrefl _ hse
 
 theorem allowed_covers_sep_one : ∀ i : Fin 33,
-    separationCount i = 1 → ∃ e ∈ Sidorenko.allowed, pairIndex e = i := by decide
+    separationCount i = 1 → ∃ e ∈ Sidorenko.allowed, pairIndex e = i := by
+  intro i hi
+  fin_cases i <;>
+    first
+    | (exfalso; revert hi; decide)
+    | (exact ⟨(0, 3), by decide, by decide⟩)
+    | (exact ⟨(2, 3), by decide, by decide⟩)
+    | (exact ⟨(0, 9), by decide, by decide⟩)
+    | (exact ⟨(2, 9), by decide, by decide⟩)
+    | (exact ⟨(0, 1), by decide, by decide⟩)
+    | (exact ⟨(1, 3), by decide, by decide⟩)
+    | (exact ⟨(2, 4), by decide, by decide⟩)
+    | (exact ⟨(3, 4), by decide, by decide⟩)
+    | (exact ⟨(1, 9), by decide, by decide⟩)
+    | (exact ⟨(4, 9), by decide, by decide⟩)
+    | (exact ⟨(1, 10), by decide, by decide⟩)
+    | (exact ⟨(3, 10), by decide, by decide⟩)
+    | (exact ⟨(3, 11), by decide, by decide⟩)
+    | (exact ⟨(4, 11), by decide, by decide⟩)
+    | (exact ⟨(1, 12), by decide, by decide⟩)
+    | (exact ⟨(9, 12), by decide, by decide⟩)
+    | (exact ⟨(8, 9), by decide, by decide⟩)
+    | (exact ⟨(1, 7), by decide, by decide⟩)
+    | (exact ⟨(7, 10), by decide, by decide⟩)
+    | (exact ⟨(10, 11), by decide, by decide⟩)
+    | (exact ⟨(8, 11), by decide, by decide⟩)
+    | (exact ⟨(8, 12), by decide, by decide⟩)
+    | (exact ⟨(5, 7), by decide, by decide⟩)
+    | (exact ⟨(5, 11), by decide, by decide⟩)
+    | (exact ⟨(6, 8), by decide, by decide⟩)
+    | (exact ⟨(6, 11), by decide, by decide⟩)
+    | (exact ⟨(6, 7), by decide, by decide⟩)
+    | (exact ⟨(6, 12), by decide, by decide⟩)
 
 theorem touches_iff_mem_pairVertices (e : Sidorenko.Pair) (he : e ∈ Sidorenko.allowed)
     (a : Fin 13) :
@@ -406,7 +464,7 @@ theorem flatMap_pairSlots_inj {es : List Sidorenko.Pair} (hnodup : es.Nodup)
         simp only [Sidorenko.pairSlots, h1, h2, List.nil_append] at heq
         intro e he
         rcases List.mem_cons.mp he with rfl | hmem
-        · rfl
+        · exact h1.trans h2.symm
         · exact ih hnodup.2 (fun g hg => hsame g (List.mem_cons_of_mem _ hg)) heq e hmem
       | some vw => simp [h1, h2] at hsf
     | some vw₁ =>
@@ -421,7 +479,7 @@ theorem flatMap_pairSlots_inj {es : List Sidorenko.Pair} (hnodup : es.Nodup)
         subst hu; subst hw
         intro e he
         rcases List.mem_cons.mp he with rfl | hmem
-        · rfl
+        · exact h1.trans h2.symm
         · exact ih hnodup.2 (fun g hg => hsame g (List.mem_cons_of_mem _ hg)) htail e hmem
 
 /-- Reconstruct the `i`-th pair subspace from a reversed-chronological entry list. -/
@@ -471,7 +529,9 @@ theorem placed_toOptionBasis_map_fst (h : Fin 33 → ℕ) (L : NonDirectPairProf
   unfold Sidorenko.placed
   rw [flatMap_pairSlots_filter Sidorenko.allowed
     (fun e => h (pairIndex e) == 2) (toOptionBasis ω h L b)]
-  · rw [List.map_reverse, flatMap_pairSlots_map_fst (activePairs h)]
+  · change (List.map Prod.fst
+        (List.flatMap (Sidorenko.pairSlots (toOptionBasis ω h L b)) (activePairs h))).reverse = _
+    rw [flatMap_pairSlots_map_fst (activePairs h)]
     · rfl
     · intro e he
       simp [toOptionBasis, he]
@@ -499,9 +559,13 @@ theorem placedActiveCount_toOptionBasis (h : Fin 33 → ℕ) (L : NonDirectPairP
       have htail := ih (fun f hf => hes f (List.mem_cons_of_mem _ hf))
       by_cases h2 : h (pairIndex e) = 2
       · have hm : e ∈ activePairs h := List.mem_filter.mpr ⟨hmem, by simp [h2]⟩
-        simp [List.countP_cons, toOptionBasis, hm, h2, htail]
+        have hb : (h (pairIndex e) == 2) = true := beq_iff_eq.mpr h2
+        simp only [List.countP_cons, toOptionBasis, hm, hb, ↓reduceDIte, Option.isSome_some,
+          ite_true, htail]
       · have hn : e ∉ activePairs h := fun hm => h2 (activePairs_h_eq_two hm)
-        simp [List.countP_cons, toOptionBasis, hn, h2, htail]
+        have hb : (h (pairIndex e) == 2) = false := beq_eq_false_iff_ne.mpr h2
+        simp only [List.countP_cons, toOptionBasis, hn, hb, ↓reduceDIte, Option.isSome_none,
+          Bool.false_eq_true, ite_false, htail]
   rw [hcongr Sidorenko.allowed (fun _ he => he), List.countP_eq_length_filter]
 
 theorem mem_placed_toOptionBasis_iff (h : Fin 33 → ℕ) (L : NonDirectPairProfile ω h)
@@ -515,9 +579,13 @@ theorem mem_placed_toOptionBasis_iff (h : Fin 33 → ℕ) (L : NonDirectPairProf
   · rintro ⟨e, _he, hslot⟩
     by_cases hact : e ∈ activePairs h
     · simp [Sidorenko.pairSlots, toOptionBasis, hact] at hslot
-      rcases hslot with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact ⟨hact, Or.inl rfl⟩
-      · exact ⟨hact, Or.inr rfl⟩
+      rcases hslot with h1 | h2
+      · have he1 : ex.1 = e := h1.1
+        refine ⟨he1 ▸ hact, Or.inl ?_⟩
+        rw [h1.2]; congr 2; exact he1.symm
+      · have he1 : ex.1 = e := h2.1
+        refine ⟨he1 ▸ hact, Or.inr ?_⟩
+        rw [h2.2]; congr 2; exact he1.symm
     · simp [Sidorenko.pairSlots, toOptionBasis, hact] at hslot
   · rintro ⟨hact, hvw⟩
     refine ⟨ex.1, activePairs_mem_allowed hact, ?_⟩
@@ -538,19 +606,19 @@ theorem pairSpaceOfEntries_placed_eq (h : Fin 33 → ℕ) (hh : ∀ e, h e = 0 �
     have heq : pairIndex e = i := of_decide_eq_true hidx
     obtain ⟨hact, hx⟩ := (mem_placed_toOptionBasis_iff ω h L b (e, x)).mp hmem
     rw [← heq]
-    rcases hx with rfl | rfl
-    · exact (b ⟨e, hact⟩).property.1
-    · exact (b ⟨e, hact⟩).property.2.1
+    rcases hx with hx1 | hx2
+    · rw [hx1]; exact (b ⟨e, hact⟩).property.1
+    · rw [hx2]; exact (b ⟨e, hact⟩).property.2.1
   · rcases hh i with hi0 | hi2
     · have hbot : pairSpaces ω L.val.val i = ⊥ :=
-        Submodule.finrank_eq_zero.mp (by rw [L.val.val.property i, hi0])
+        Submodule.finrank_eq_zero.mp (by rw [L.val.property i, hi0])
       rw [hbot]; exact bot_le
     · have hsep : separationCount i = 1 :=
         (hsupp i).resolve_right (by omega)
       obtain ⟨e, he, hidx⟩ := allowed_covers_sep_one i hsep
       have hact : e ∈ activePairs h := List.mem_filter.mpr ⟨he, by simp [hidx, hi2]⟩
       have hdim : finrank K (pairSpaces ω L.val.val (pairIndex e)) = 2 := by
-        rw [L.val.val.property (pairIndex e), hidx, hi2]
+        rw [L.val.property (pairIndex e), hidx, hi2]
       have hspan := orderedBasis_span_eq hdim (b ⟨e, hact⟩)
       rw [← hidx, ← hspan]
       apply sup_le
@@ -597,7 +665,7 @@ theorem two_le_activePairs_of_nondirect (h : Fin 33 → ℕ) (hh : ∀ e, h e = 
       pairSpaces ω L.val.val i = ⊥ := by
     intro i hnone
     rcases hh i with hi0 | hi2
-    · exact Submodule.finrank_eq_zero.mp (by rw [L.val.val.property i, hi0])
+    · exact Submodule.finrank_eq_zero.mp (by rw [L.val.property i, hi0])
     · exfalso
       have hsep := (hsupp i).resolve_right (by omega)
       obtain ⟨e, he, hidx⟩ := allowed_covers_sep_one i hsep
@@ -638,7 +706,7 @@ theorem validBasis_card_lower [Fintype K] [Finite E] (h2 : (2 : K) ≠ 0)
       (Fintype.card K : ℝ) ^ 4 / 2 ≤
         (Nat.card (OrderedBasis (pairSpaces ω L.val.val (pairIndex e.val))) : ℝ) := by
     have hdim : finrank K (pairSpaces ω L.val.val (pairIndex e.val)) = 2 := by
-      rw [L.val.val.property (pairIndex e.val), activePairs_h_eq_two e.property]
+      rw [L.val.property (pairIndex e.val), activePairs_h_eq_two e.property]
     exact orderedBasis_card_lower h2 hdim
   have hprod := Finset.prod_le_prod
     (fun (e : {e : Sidorenko.Pair // e ∈ activePairs h}) _ =>
@@ -662,9 +730,9 @@ theorem placed_entry_orthogonal (h : Fin 33 → ℕ) (L : NonDirectPairProfile �
     rw [← hseq]; simp
   obtain ⟨he_act, hx_vw⟩ := (mem_placed_toOptionBasis_iff ω h L b (e, x)).mp hmem_x
   have hx_space : x ∈ pairSpaces ω L.val.val (pairIndex e) := by
-    rcases hx_vw with rfl | rfl
-    · exact (b ⟨e, he_act⟩).property.1
-    · exact (b ⟨e, he_act⟩).property.2.1
+    rcases hx_vw with hx1 | hx2
+    · rw [hx1]; exact (b ⟨e, he_act⟩).property.1
+    · rw [hx2]; exact (b ⟨e, he_act⟩).property.2.1
   have hhe : e ∈ Sidorenko.allowed := activePairs_mem_allowed he_act
   have hmem_end (a : Fin 13) (ha : Sidorenko.touches a e = true) :
       x ∈ (L.val.val a).val :=
@@ -678,9 +746,9 @@ theorem placed_entry_orthogonal (h : Fin 33 → ℕ) (L : NonDirectPairProfile �
       rw [← hseq]; exact List.mem_append_right _ (List.mem_cons_of_mem _ hf)
     obtain ⟨hf_act, hy_vw⟩ := (mem_placed_toOptionBasis_iff ω h L b (f, y)).mp hmem_y
     have hy_space : y ∈ pairSpaces ω L.val.val (pairIndex f) := by
-      rcases hy_vw with rfl | rfl
-      · exact (b ⟨f, hf_act⟩).property.1
-      · exact (b ⟨f, hf_act⟩).property.2.1
+      rcases hy_vw with hy1 | hy2
+      · rw [hy1]; exact (b ⟨f, hf_act⟩).property.1
+      · rw [hy2]; exact (b ⟨f, hf_act⟩).property.2.1
     exact pairSpaces_le ω L.val.val (pairIndex f) a
       ((touches_iff_mem_pairVertices f (activePairs_mem_allowed hf_act) a).mp hfa) hy_space
   rw [LinearMap.BilinForm.mem_orthogonal_iff]
@@ -796,8 +864,8 @@ theorem matchesPlan_map_fst {plan : List (Sidorenko.Pair × StepSig)}
     cases xs with
     | nil => exact False.elim hm
     | cons ex xs =>
-      obtain ⟨rfl, hrest, _, _, _⟩ := hm
-      simp [ih hrest]
+      obtain ⟨heq, hrest, _, _, _⟩ := hm
+      simp [heq, ih hrest]
 
 theorem matchesPlan_globalDim {plan : List (Sidorenko.Pair × StepSig)}
     {xs : List (Sidorenko.Entry E)} (hm : MatchesPlan ω plan xs) :
@@ -812,7 +880,7 @@ theorem matchesPlan_globalDim {plan : List (Sidorenko.Pair × StepSig)}
     cases xs with
     | nil => exact False.elim hm
     | cons ex xs =>
-      obtain ⟨rfl, hrest, _, hkind, _⟩ := hm
+      obtain ⟨heq, hrest, _, hkind, _⟩ := hm
       have hbits := Sidorenko.typeOf_bits (K := K) xs e ex.2
       have hg : sig.1.g = Sidorenko.indicator (Sidorenko.spanPrefix K Sidorenko.allPairs xs) ex.2 := by
         rw [← hkind]; exact hbits.1
@@ -833,7 +901,7 @@ theorem matchesPlan_localDim {plan : List (Sidorenko.Pair × StepSig)}
     cases xs with
     | nil => exact False.elim hm
     | cons ex xs =>
-      obtain ⟨rfl, hrest, _, hkind, _⟩ := hm
+      obtain ⟨heq, hrest, _, hkind, _⟩ := hm
       have hne : e.1 ≠ e.2 := ne_of_lt (hsort (e, sig) List.mem_cons_self)
       have hih := ih hrest (fun q hq => hsort q (List.mem_cons_of_mem _ hq))
       have hbits := Sidorenko.typeOf_bits (K := K) xs e ex.2
@@ -844,20 +912,19 @@ theorem matchesPlan_localDim {plan : List (Sidorenko.Pair × StepSig)}
           Sidorenko.indicator (Sidorenko.spanPrefix K (Sidorenko.touches e.2) xs) ex.2 := by
         rw [← hkind]; exact hbits.2.2
       simp only [planLocalDim]
-      by_cases h1 : a = e.1
-      · have h2 : a ≠ e.2 := h1 ▸ hne
-        simp only [Sidorenko.spanPrefix, Sidorenko.touches, h1, h2, beq_self_eq_true,
-          Bool.true_or, ite_true, ite_false, Nat.add_zero]
-        rw [Sidorenko.finrank_insert, hih, hl1]
-      · by_cases h2 : a = e.2
-        · simp only [Sidorenko.spanPrefix, Sidorenko.touches, h1, h2, beq_self_eq_true,
-            Bool.or_true, ite_true, ite_false, Nat.add_zero]
-          rw [Sidorenko.finrank_insert, hih, hl2]
-        · have ht : Sidorenko.touches a e = false := by
-            simp [Sidorenko.touches, h1, h2]
-          simp only [Sidorenko.spanPrefix, ht, Bool.false_eq_true, ite_false, h1, h2,
-            Nat.add_zero]
-          exact hih
+      rcases ex with ⟨e', x⟩; dsimp only at heq hbits hl1 hl2 ⊢; subst heq
+      by_cases h1 : a = e'.1
+      · have h2 : a ≠ e'.2 := h1 ▸ hne
+        have ht : Sidorenko.touches a e' = true := by simp [Sidorenko.touches, h1]
+        rw [Sidorenko.spanPrefix, if_pos ht, if_pos h1, if_neg h2, Nat.add_zero,
+          Sidorenko.finrank_insert, hih, hl1, ← h1]
+      · by_cases h2 : a = e'.2
+        · have ht : Sidorenko.touches a e' = true := by simp [Sidorenko.touches, h2]
+          rw [Sidorenko.spanPrefix, if_pos ht, if_neg h1, if_pos h2, Nat.add_zero,
+            Sidorenko.finrank_insert, hih, hl2, ← h2]
+        · have ht : Sidorenko.touches a e' = false := by simp [Sidorenko.touches, h1, h2]
+          rw [Sidorenko.spanPrefix, if_neg (by simp [ht]), if_neg h1, if_neg h2,
+            Nat.add_zero, Nat.add_zero, hih]
 
 theorem matchesPlan_residualSum {plan : List (Sidorenko.Pair × StepSig)}
     {xs : List (Sidorenko.Entry E)} (hm : MatchesPlan ω plan xs)
@@ -873,7 +940,8 @@ theorem matchesPlan_residualSum {plan : List (Sidorenko.Pair × StepSig)}
     cases xs with
     | nil => exact False.elim hm
     | cons ex xs =>
-      obtain ⟨rfl, hrest, _, hkind, hpi⟩ := hm
+      obtain ⟨heq, hrest, _, hkind, hpi⟩ := hm
+      rcases ex with ⟨e', x⟩; dsimp only at heq hkind hpi ⊢; subst heq
       have hsr : ∀ q ∈ rest, q.1.1 < q.1.2 := fun q hq => hsort q (List.mem_cons_of_mem _ hq)
       have hw := matchesPlan_globalDim ω hrest
       have hv1 := matchesPlan_localDim ω hrest hsr e.1
@@ -897,7 +965,8 @@ theorem matchesPlan_defect {plan : List (Sidorenko.Pair × StepSig)}
     cases xs with
     | nil => exact False.elim hm
     | cons ex xs =>
-      obtain ⟨rfl, hrest, _, hkind, _⟩ := hm
+      obtain ⟨heq, hrest, _, hkind, _⟩ := hm
+      rcases ex with ⟨e', x⟩; dsimp only at heq hkind ⊢; subst heq
       simp only [Sidorenko.stepsAfter, Sidorenko.termsAfter, List.append_nil, List.map_cons,
         List.sum_cons, Sidorenko.termOf, hkind, planDefect]
       have hih := ih hrest
@@ -936,7 +1005,8 @@ theorem matchesPlan_finite [Finite E] (plan : List (Sidorenko.Pair × StepSig)) 
         have h1 : ea.1 = e := ha.1
         have h2 : eb.1 = e := hb.1
         apply Subtype.ext
-        rw [show ea = eb from Prod.ext (h1.trans h2.symm) hfeq.1, hfeq.2]
+        have hea : ea = eb := Prod.ext (h1.trans h2.symm) hfeq.1
+        rw [hea, hfeq.2]
 
 /-- Single-step cardinality bound for one vector matching `(e, sig)` above `xs`. -/
 theorem step_card_le [Fintype K] [Finite E] (hω : ω.Nondegenerate)
@@ -958,16 +1028,15 @@ theorem step_card_le [Fintype K] [Finite E] (hω : ω.Nondegenerate)
   have hw : finrank K G = planGlobalDim rest := matchesPlan_globalDim ω hxs
   have hv1 : finrank K A = planLocalDim e.1 rest := matchesPlan_localDim ω hxs hsort e.1
   have hv2 : finrank K B = planLocalDim e.2 rest := matchesPlan_localDim ω hxs hsort e.2
+  let P (x : E) : Prop :=
+    x ∈ ω.orthogonal (A ⊔ B) ∧
+    (Sidorenko.typeOf K xs e x).classify = sig.1 ∧
+    finrank K ↥(A ⊓ B : Submodule K E) = sig.2.val
   have hbound_sub (S : Submodule K E) (n : ℕ) (hn : finrank K S = n)
-      (hmem : ∀ x : E,
-        x ∈ ω.orthogonal (A ⊔ B) → (Sidorenko.typeOf K xs e x).classify = sig.1 →
-        finrank K ↥(A ⊓ B : Submodule K E) = sig.2.val → x ∈ S) :
-      Nat.card {x : E //
-        x ∈ ω.orthogonal (A ⊔ B) ∧
-        (Sidorenko.typeOf K xs e x).classify = sig.1 ∧
-        finrank K ↥(A ⊓ B : Submodule K E) = sig.2.val} ≤ Fintype.card K ^ n := by
+      (hmem : ∀ x : E, P x → x ∈ S) :
+      Nat.card {x : E // P x} ≤ Fintype.card K ^ n := by
     have hinj := Nat.card_le_card_of_injective
-      (fun x : {x : E // _} => (⟨x.val, hmem x.val x.property.1 x.property.2.1 x.property.2.2⟩ : S))
+      (fun x : {x : E // P x} => (⟨x.val, hmem x.val x.property⟩ : S))
       (fun a b h => Subtype.ext (congrArg Subtype.val h))
     rw [natCard_submodule_eq_pow S, hn] at hinj
     exact hinj
@@ -978,42 +1047,47 @@ theorem step_card_le [Fintype K] [Finite E] (hω : ω.Nondegenerate)
   · obtain ⟨⟨_x₀, _, _, hpi⟩⟩ := hex
     cases hk : sig.1 with
     | global =>
-      refine hbound_sub (ω.orthogonal (A ⊔ B)) _ ?_ (fun x hx _ _ => hx)
+      refine hbound_sub (ω.orthogonal (A ⊔ B)) _ ?_ (fun x hx => hx.1)
       have hsup := Submodule.finrank_sup_add_finrank_inf_eq A B
       rw [hv1, hv2, hpi] at hsup
       rw [ω.finrank_orthogonal hω (A ⊔ B), ← hD]
       unfold stepChoiceExp; rw [hk]; omega
     | quiet =>
       refine hbound_sub (A ⊓ B) _ (by simpa [stepChoiceExp, hk] using hpi) ?_
-      intro x _ hcls _
+      intro x hx
       have hbits := Sidorenko.typeOf_bits (K := K) xs e x
-      rw [hcls, hk] at hbits
+      rw [hx.2.1, hk] at hbits
       have hi1 : Sidorenko.indicator A x = 0 := hbits.2.1.symm
       have hi2 : Sidorenko.indicator B x = 0 := hbits.2.2.symm
       constructor
-      · classical; by_contra hna; simp [Sidorenko.indicator, hna] at hi1
-      · classical; by_contra hnb; simp [Sidorenko.indicator, hnb] at hi2
+      · classical
+        by_contra hna; simp [Sidorenko.indicator, hna] at hi1
+      · classical
+        by_contra hnb; simp [Sidorenko.indicator, hnb] at hi2
     | left =>
       refine hbound_sub B _ (by simpa [stepChoiceExp, hk] using hv2) ?_
-      intro x _ hcls _
+      intro x hx
       have hbits := Sidorenko.typeOf_bits (K := K) xs e x
-      rw [hcls, hk] at hbits
+      rw [hx.2.1, hk] at hbits
       have hi2 : Sidorenko.indicator B x = 0 := hbits.2.2.symm
-      classical; by_contra hnb; simp [Sidorenko.indicator, hnb] at hi2
+      classical
+      by_contra hnb; simp [Sidorenko.indicator, hnb] at hi2
     | right =>
       refine hbound_sub A _ (by simpa [stepChoiceExp, hk] using hv1) ?_
-      intro x _ hcls _
+      intro x hx
       have hbits := Sidorenko.typeOf_bits (K := K) xs e x
-      rw [hcls, hk] at hbits
+      rw [hx.2.1, hk] at hbits
       have hi1 : Sidorenko.indicator A x = 0 := hbits.2.1.symm
-      classical; by_contra hna; simp [Sidorenko.indicator, hna] at hi1
+      classical
+      by_contra hna; simp [Sidorenko.indicator, hna] at hi1
     | both =>
       refine hbound_sub G _ (by simpa [stepChoiceExp, hk] using hw) ?_
-      intro x _ hcls _
+      intro x hx
       have hbits := Sidorenko.typeOf_bits (K := K) xs e x
-      rw [hcls, hk] at hbits
+      rw [hx.2.1, hk] at hbits
       have hig : Sidorenko.indicator G x = 0 := hbits.1.symm
-      classical; by_contra hng; simp [Sidorenko.indicator, hng] at hig
+      classical
+      by_contra hng; simp [Sidorenko.indicator, hng] at hig
   · haveI : IsEmpty {x : E //
         x ∈ ω.orthogonal (A ⊔ B) ∧
         (Sidorenko.typeOf K xs e x).classify = sig.1 ∧
@@ -1031,7 +1105,7 @@ theorem matchesPlan_card_le [Fintype K] [Finite E] (hω : ω.Nondegenerate)
   | nil =>
     have hcard : Nat.card {xs : List (Sidorenko.Entry E) // MatchesPlan ω [] xs} ≤ 1 :=
       Nat.card_le_card_of_injective
-        (fun _ => ())
+        (fun (_ : {xs : List (Sidorenko.Entry E) // MatchesPlan ω [] xs}) => ())
         (by
           intro ⟨a, ha⟩ ⟨b, hb⟩ _
           cases a with
@@ -1139,7 +1213,8 @@ theorem plan_exp_identity {D : ℕ} (hD : 2 * D = finrank K E)
     cases xs with
     | nil => exact False.elim hm
     | cons ex xs =>
-      obtain ⟨rfl, hrest, _, _, hpi⟩ := hm
+      obtain ⟨heq, hrest, _, _, hpi⟩ := hm
+      rcases ex with ⟨e', x⟩; dsimp only at heq hpi ⊢; subst heq
       have hsr : ∀ q ∈ rest, q.1.1 < q.1.2 := fun q hq => hsort q (List.mem_cons_of_mem _ hq)
       have hne : e.1 ≠ e.2 := ne_of_lt (hsort (e, sig) List.mem_cons_self)
       have hv1 := matchesPlan_localDim ω hrest hsr e.1
@@ -1249,26 +1324,7 @@ theorem entry_pi_lt_thirteen (basis : Sidorenko.Pair → Option (E × E))
             rw [← hseq, List.countP_append, List.countP_cons]; omega
       _ ≤ 2 * Sidorenko.degree e.1 := Sidorenko.placed_slots basis e.1
   have hdeg_le : Sidorenko.degree e.1 ≤ 6 := by
-    have ht := Sidorenko.degree_table
-    have ha : ∀ a : Fin 13, Sidorenko.degree a ≤ 6 := by
-      intro a
-      have hm : (List.finRange 13).map Sidorenko.degree =
-          [3, 6, 3, 6, 4, 2, 4, 4, 4, 6, 4, 6, 4] := ht
-      fin_cases a <;>
-        first
-        | (have := congrArg (fun l => l.getD 0 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 1 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 2 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 3 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 4 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 5 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 6 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 7 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 8 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 9 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 10 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 11 0) hm; simp at this; omega)
-        | (have := congrArg (fun l => l.getD 12 0) hm; simp at this; omega)
+    have ha : ∀ a : Fin 13, Sidorenko.degree a ≤ 6 := by decide
     exact ha e.1
   have hinf := Submodule.finrank_mono
     (inf_le_left : Sidorenko.spanPrefix K (Sidorenko.touches e.1) base ⊓
@@ -1328,15 +1384,16 @@ theorem sum_local_finrank_eq_stepsAfter (xs : List (Sidorenko.Entry E))
             (if a = e.2 then (Sidorenko.typeOf K xs e x).classify.l₂ else 0) := by
       by_cases h1 : a = e.1
       · have h2 : a ≠ e.2 := h1 ▸ hne
-        simp only [Sidorenko.spanPrefix, Sidorenko.touches, h1, h2, beq_self_eq_true,
-          Bool.true_or, ite_true, ite_false, Nat.add_zero]
-        rw [Sidorenko.finrank_insert, hbits.2.1]
+        have ht : Sidorenko.touches a e = true := by simp [Sidorenko.touches, h1]
+        rw [Sidorenko.spanPrefix, if_pos ht, if_pos h1, if_neg h2, Nat.add_zero,
+          Sidorenko.finrank_insert, hbits.2.1, ← h1]
       · by_cases h2 : a = e.2
-        · simp only [Sidorenko.spanPrefix, Sidorenko.touches, h1, h2, beq_self_eq_true,
-            Bool.or_true, ite_true, ite_false, Nat.add_zero]
-          rw [Sidorenko.finrank_insert, hbits.2.2]
+        · have ht : Sidorenko.touches a e = true := by simp [Sidorenko.touches, h2]
+          rw [Sidorenko.spanPrefix, if_pos ht, if_neg h1, if_pos h2, Nat.add_zero,
+            Sidorenko.finrank_insert, hbits.2.2, ← h2]
         · have ht : Sidorenko.touches a e = false := by simp [Sidorenko.touches, h1, h2]
-          simp [Sidorenko.spanPrefix, ht, h1, h2]
+          rw [Sidorenko.spanPrefix, if_neg (by simp [ht]), if_neg h1, if_neg h2,
+            Nat.add_zero, Nat.add_zero]
     simp_rw [hpt, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [ih hsr]
     simp only [Sidorenko.stepsAfter, Sidorenko.termsAfter, List.append_nil, List.map_cons,
@@ -1363,12 +1420,15 @@ theorem defect_pos_of_nondirect (h : Fin 33 → ℕ) (hh : ∀ e, h e = 0 ∨ h 
     Sidorenko.allowed_member_sorted ex.1 (Sidorenko.placed_member_edge_allowed _ ex hex)
   rw [sum_local_finrank_eq_stepsAfter xs hsort] at hstrict
   have hid := Sidorenko.placed_defect_profile_identity (K := K) (toOptionBasis ω h L b)
+  have hsub : 1 ≤ ((Sidorenko.stepsAfter K [] xs).map (fun s => s.kind.l₁ + s.kind.l₂)).sum -
+      2 * finrank K (Sidorenko.spanPrefix K Sidorenko.allPairs xs) := by omega
   change ((Sidorenko.stepsAfter K [] xs).map (fun s => s.kind.l₁ + s.kind.l₂)).sum -
       2 * finrank K (Sidorenko.spanPrefix K Sidorenko.allPairs xs) =
     ((Sidorenko.stepsAfter K [] xs).map fun s => s.kind.singleBit).sum +
       2 * (Sidorenko.searchOrder.map
         (Sidorenko.placedBothCount (K := K) (toOptionBasis ω h L b))).sum at hid
-  omega
+  rw [hid] at hsub
+  exact_mod_cast hsub
 
 theorem placed_bothCount_eq_step_bothBit (basis : Sidorenko.Pair → Option (E × E)) :
     (Sidorenko.searchOrder.map (Sidorenko.placedBothCount (K := K) basis)).sum =
@@ -1478,7 +1538,7 @@ theorem nondirectPairProfile_card_bound_of_transfer
     apply List.ext_getElem
     · rw [List.length_ofFn, extractSigs_length]
       have h := congrArg List.length (placed_toOptionBasis_map_fst ω h x.1 x.2)
-      simpa only [List.length_map] using h
+      exact (by simpa only [List.length_map] using h).symm
     · intro i h1 h2
       simp [encodeSig]
   let encode (x : Total) : Σ ss : Fin es.length → StepSig, PlanFiber ss := by
@@ -1499,7 +1559,7 @@ theorem nondirectPairProfile_card_bound_of_transfer
     have hLval : L₁.val.val = L₂.val.val := by
       funext a
       have := congrArg (fun z : Σ ss, PlanFiber ss => (z.2.2 a).val) heq
-      exact this
+      simpa [encode] using this
     have hL : L₁ = L₂ := Subtype.ext (Subtype.ext hLval)
     subst hL
     have hxs : Sidorenko.placed (toOptionBasis ω h L₁ b₁) =
@@ -1532,7 +1592,6 @@ theorem nondirectPairProfile_card_bound_of_transfer
       have hf₀ : xs₀.map Prod.fst = es := placed_toOptionBasis_map_fst ω h L₀ b₀
       have hmat₀ : MatchesPlan ω (planOf ss) xs₀ := by
         rw [← hss₀]
-        dsimp only [planOf]
         rw [hofFn_encodeSig ⟨L₀, b₀⟩, ← hf₀]
         exact matchesPlan_extractSigs ω h L₀ b₀ [] xs₀ rfl
       have hpsort : ∀ p ∈ planOf ss, p.1.1 < p.1.2 := by
@@ -1565,12 +1624,11 @@ theorem nondirectPairProfile_card_bound_of_transfer
         intro ⟨x₁, hx₁⟩ ⟨x₂, hx₂⟩ heq
         apply Subtype.ext
         apply henc_inj
-        subst hx₁
-        have hx : encodeSig x₂ = encodeSig x₁ := hx₂
-        exact Sigma.ext hx.symm (by
-          dsimp only [finj] at heq
-          cases hx
-          simpa using heq)
+        have h1 : encode x₁ = ⟨ss, finj ⟨x₁, hx₁⟩⟩ := by
+          cases hx₁; rfl
+        have h2 : encode x₂ = ⟨ss, finj ⟨x₂, hx₂⟩⟩ := by
+          cases hx₂; rfl
+        rw [h1, h2, heq]
       have hcard_le : (Nat.card {x : Total // encodeSig x = ss} : ℝ) ≤
           (Nat.card (PlanFiber ss) : ℝ) := by
         exact_mod_cast Nat.card_le_card_of_injective finj hfinj
@@ -1878,8 +1936,9 @@ theorem residual_gain_bound_supported_28
     (hN : N ≤ A * q ^ (-(∑ e : Fin 33, triangular (h e))) + B * q ^ (-D + 28)) :
     N * q ^ ((2 / 3 : ℝ) * ∑ e : Fin 33, triangular (h e)) ≤
       A * q ^ (-(∑ e : Fin 33, triangular (h e)) / 3) + B * q ^ (-D + 84) := by
-  simpa using residual_gain_bound_supported_generic q N A B D 28
+  have := residual_gain_bound_supported_generic q N A B D 28
     (∑ e : Fin 33, triangular (h e)) _ hq hB hN rfl (supported_triangular_sum_le h hh hsupp)
+  norm_num at this ⊢; exact this
 
 /-- Tail-gain corollary for `C = 20` (`D ≥ 28`): `20 + 56 = 76` (vs `1641`). -/
 theorem residual_gain_bound_supported_20
@@ -1889,8 +1948,9 @@ theorem residual_gain_bound_supported_20
     (hN : N ≤ A * q ^ (-(∑ e : Fin 33, triangular (h e))) + B * q ^ (-D + 20)) :
     N * q ^ ((2 / 3 : ℝ) * ∑ e : Fin 33, triangular (h e)) ≤
       A * q ^ (-(∑ e : Fin 33, triangular (h e)) / 3) + B * q ^ (-D + 76) := by
-  simpa using residual_gain_bound_supported_generic q N A B D 20
+  have := residual_gain_bound_supported_generic q N A B D 20
     (∑ e : Fin 33, triangular (h e)) _ hq hB hN rfl (supported_triangular_sum_le h hh hsupp)
+  norm_num at this ⊢; exact this
 
 /-- Tail-gain corollary for `C = 13` (`D ≥ 29`): `13 + 56 = 69` (vs `1641`). -/
 theorem residual_gain_bound_supported_13
@@ -1900,7 +1960,8 @@ theorem residual_gain_bound_supported_13
     (hN : N ≤ A * q ^ (-(∑ e : Fin 33, triangular (h e))) + B * q ^ (-D + 13)) :
     N * q ^ ((2 / 3 : ℝ) * ∑ e : Fin 33, triangular (h e)) ≤
       A * q ^ (-(∑ e : Fin 33, triangular (h e)) / 3) + B * q ^ (-D + 69) := by
-  simpa using residual_gain_bound_supported_generic q N A B D 13
+  have := residual_gain_bound_supported_generic q N A B D 13
     (∑ e : Fin 33, triangular (h e)) _ hq hB hN rfl (supported_triangular_sum_le h hh hsupp)
+  norm_num at this ⊢; exact this
 
 end SidorenkoSpansBridge
