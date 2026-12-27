@@ -77,8 +77,13 @@ python3 -B checks/check_bridge_math.py
 - `OAI/Combinatorics/Sidorenko/*.lean` (16 files, `Basic.lean`–`Spans.lean`): byte-identical
   from [`openai/math`](https://github.com/openai/math) @ `0364b3e06d1c3b91010358658966a9ae79491f15`
   (Apache-2.0).
-- `Sidorenko/*.lean` (7 files): byte-identical from
+- `Sidorenko/*.lean` (7 files): from
   [`mvp593/math`](https://github.com/mvp593/math) `sidorenko/` @
   `3f309eba52c836952c365f53dd500d0b35ece628` (Copyright (c) 2026 Max Petersen, Apache-2.0),
   building on prior work by floration (`C=33`), Rohan Arun (`C=189`), and OpenAI's preprint.
+  6 of 7 files are byte-identical; `Sidorenko/ResidualBridge.lean` carries 4 minimal
+  `v4.37.0-rc1 → v4.34.1` compatibility edits (lines 691/718 `Bool.left_eq_true_of_and_eq_true`
+  → `((Bool.and_eq_true _ _).mp _).1`; line 937 `==`/`decide` predicate alignment in
+  `placed_profile`; lines 2059/2069 `nsmul_eq_mul, Nat.cast_id` / `nsmul_eq_mul, Nat.cast_id, hc, one_mul`
+  in `Finset.sum_list_map_count`). No theorem statements or bounds were altered.
 - `Bridge/SpansBridge.lean`, `Audit.lean`, `checks/*.py`: Apache-2.0.
