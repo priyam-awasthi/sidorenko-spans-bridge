@@ -1,0 +1,52 @@
+name: Lean 4.34.1 Check & Axiom Audit
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        run: |
+          lake exe cache get
+
+      - name: Build Bridge and run axiom audit
+        run: |
+          lake build Bridge
+          lake env lean Audit.lean | tee audit.log
+
+      - name: Verify only standard 3 axioms are used
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          log = open("audit.log").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          lines = [l for l in log.splitlines() if "depends on axioms:" in l]
+          if len(lines) < 15:
+              sys.exit(f"Expected >=15 axiom lines, got {len(lines)}")
+          for line in lines:
+              m = re.search(r"depends on axioms: \[(.*)\]", line)
+              if not m:
+                  sys.exit(f"Unparseable axiom line: {line}")
+              axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
+              bad = axioms - allowed
+              if bad:
+                  sys.exit(f"Forbidden axioms {bad} in: {line}")
+          print(f"OK: all {len(lines)} declarations use only {sorted(allowed)}")
+          PY
+
+      - name: Run static and exact math checks
+        run: |
+          python3 -B checks/check_static.py
+          python3 -B checks/check_bridge_math.py
