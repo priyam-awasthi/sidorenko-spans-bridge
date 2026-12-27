@@ -84,6 +84,6 @@ python3 -B checks/check_bridge_math.py
   6 of 7 files are byte-identical; `Sidorenko/ResidualBridge.lean` carries 4 minimal
   `v4.37.0-rc1 → v4.34.1` compatibility edits (lines 691/718 `Bool.left_eq_true_of_and_eq_true`
   → `((Bool.and_eq_true _ _).mp _).1`; line 937 `==`/`decide` predicate alignment in
-  `placed_profile`; lines 2057–2083 `hcount_congr` unifying `instBEqOfDecidableEq` with
+  `placed_profile`; lines 2057–2089 `hbeq_eq`/`hbeq_prod` unifying `instBEqOfDecidableEq` with
   `instBEqProd` in `Finset.sum_list_map_count`). No theorem statements or bounds were altered.
 - `Bridge/SpansBridge.lean`, `Audit.lean`, `checks/*.py`: Apache-2.0.

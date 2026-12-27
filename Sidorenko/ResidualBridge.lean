@@ -2054,33 +2054,39 @@ theorem placed_both_value_eq_profileGross (basis : Pair → Option (V × V))
   have hsub : edges.toFinset ⊆ searchOrder.toFinset := by
     intro e he
     exact List.mem_toFinset.mpr (hcover e (List.mem_toFinset.mp he))
-  have hcount_congr : ∀ {b₁ b₂ : BEq Pair} [@LawfulBEq Pair b₁] [@LawfulBEq Pair b₂]
-      (e : Pair) (l : List Pair),
-      @List.count Pair b₁ e l = @List.count Pair b₂ e l := by
-    intro b₁ b₂ hb₁ hb₂ e l
-    have hbeq : b₁ = b₂ := by
-      cases b₁; cases b₂; congr; funext x y
-      exact Bool.eq_iff_iff.mpr
-        ((@beq_iff_eq Pair _ hb₁ x y).trans (@beq_iff_eq Pair _ hb₂ x y).symm)
-    subst hbeq; rfl
+  have hbeq_eq : ∀ (b₁ b₂ : BEq Pair),
+      (∀ x y : Pair, b₁.beq x y = true ↔ x = y) →
+      (∀ x y : Pair, b₂.beq x y = true ↔ x = y) →
+      b₁ = b₂ := by
+    intro b₁ b₂ h₁ h₂
+    cases b₁ with | mk f₁ =>
+    cases b₂ with | mk f₂ =>
+    congr 1; funext x y
+    exact Bool.eq_iff_iff.mpr ((h₁ x y).trans (h₂ x y).symm)
+  have hbeq_prod : ∀ {d : DecidableEq Pair},
+      @instBEqOfDecidableEq Pair d = (instBEqProd : BEq Pair) := by
+    intro d
+    exact hbeq_eq _ _
+      (fun x y => by
+        change @decide (x = y) (d x y) = true ↔ x = y
+        cases d x y with
+        | isTrue h => simp [h]
+        | isFalse h => simp [h])
+      (fun x y => beq_iff_eq)
   have hedges' : (edges.map edgeValue).sum =
       ∑ e ∈ edges.toFinset, edges.count e * edgeValue e := by
     rw [Finset.sum_list_map_count edges edgeValue]
-    apply Finset.sum_congr rfl
-    intro e _
     simp only [nsmul_eq_mul, Nat.cast_id]
-    rw [hcount_congr e edges]
+    exact Finset.sum_congr rfl fun e _ => by rw [hbeq_prod]
   have hsearch := Finset.sum_list_map_count searchOrder
     (fun e => edges.count e * edgeValue e)
   have hsearch' :
       (searchOrder.map fun e => edges.count e * edgeValue e).sum =
         (∑ e ∈ searchOrder.toFinset, edges.count e * edgeValue e) := by
     rw [hsearch]
-    apply Finset.sum_congr rfl
-    intro e he
-    have hc := List.count_eq_one_of_mem hnodup (List.mem_toFinset.mp he)
     simp only [nsmul_eq_mul, Nat.cast_id]
-    rw [hcount_congr e searchOrder, hc, one_mul]
+    exact Finset.sum_congr rfl fun e he => by
+      rw [hbeq_prod, List.count_eq_one_of_mem hnodup (List.mem_toFinset.mp he), one_mul]
   have hsum :
       (∑ e ∈ edges.toFinset, edges.count e * edgeValue e) =
         (∑ e ∈ searchOrder.toFinset, edges.count e * edgeValue e) := by
