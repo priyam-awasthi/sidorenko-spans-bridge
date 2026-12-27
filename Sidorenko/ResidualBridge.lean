@@ -2054,9 +2054,22 @@ theorem placed_both_value_eq_profileGross (basis : Pair → Option (V × V))
   have hsub : edges.toFinset ⊆ searchOrder.toFinset := by
     intro e he
     exact List.mem_toFinset.mpr (hcover e (List.mem_toFinset.mp he))
-  have hedges := Finset.sum_list_map_count edges edgeValue
-  have hedges' := hedges
-  simp only [nsmul_eq_mul, Nat.cast_id] at hedges'
+  have hcount_congr : ∀ {b₁ b₂ : BEq Pair} [@LawfulBEq Pair b₁] [@LawfulBEq Pair b₂]
+      (e : Pair) (l : List Pair),
+      @List.count Pair b₁ e l = @List.count Pair b₂ e l := by
+    intro b₁ b₂ hb₁ hb₂ e l
+    have hbeq : b₁ = b₂ := by
+      cases b₁; cases b₂; congr; funext x y
+      exact Bool.eq_iff_iff.mpr
+        ((@beq_iff_eq Pair _ hb₁ x y).trans (@beq_iff_eq Pair _ hb₂ x y).symm)
+    subst hbeq; rfl
+  have hedges' : (edges.map edgeValue).sum =
+      ∑ e ∈ edges.toFinset, edges.count e * edgeValue e := by
+    rw [Finset.sum_list_map_count edges edgeValue]
+    apply Finset.sum_congr rfl
+    intro e _
+    simp only [nsmul_eq_mul, Nat.cast_id]
+    rw [hcount_congr e edges]
   have hsearch := Finset.sum_list_map_count searchOrder
     (fun e => edges.count e * edgeValue e)
   have hsearch' :
@@ -2066,7 +2079,8 @@ theorem placed_both_value_eq_profileGross (basis : Pair → Option (V × V))
     apply Finset.sum_congr rfl
     intro e he
     have hc := List.count_eq_one_of_mem hnodup (List.mem_toFinset.mp he)
-    simp only [nsmul_eq_mul, Nat.cast_id, hc, one_mul]
+    simp only [nsmul_eq_mul, Nat.cast_id]
+    rw [hcount_congr e searchOrder, hc, one_mul]
   have hsum :
       (∑ e ∈ edges.toFinset, edges.count e * edgeValue e) =
         (∑ e ∈ searchOrder.toFinset, edges.count e * edgeValue e) := by
