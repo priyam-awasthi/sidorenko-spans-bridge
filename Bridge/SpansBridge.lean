@@ -700,10 +700,13 @@ theorem validBasis_card_lower [Fintype K] [Finite E] (h2 : (2 : K) ≠ 0)
     have hdim : finrank K (pairSpaces ω L.val.val (pairIndex e.val)) = 2 := by
       rw [L.val.property (pairIndex e.val), activePairs_h_eq_two e.property]
     exact orderedBasis_card_lower h2 hdim
-  have hprod := Finset.prod_le_prod
-    (s := (Finset.univ : Finset {e : Sidorenko.Pair // e ∈ activePairs h}))
-    (fun _ _ => show (0 : ℝ) ≤ (Fintype.card K : ℝ) ^ 4 / 2 by positivity)
-    (fun e _ => hfac e)
+  have hprod :
+      (∏ _e : {e : Sidorenko.Pair // e ∈ activePairs h}, (Fintype.card K : ℝ) ^ 4 / 2) ≤
+        ∏ e : {e : Sidorenko.Pair // e ∈ activePairs h},
+          (Nat.card (OrderedBasis (pairSpaces ω L.val.val (pairIndex e.val))) : ℝ) :=
+    Finset.prod_le_prod
+      (fun _ _ => by positivity)
+      (fun e _ => hfac e)
   refine le_trans ?_ hprod
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_coe, div_pow, ← pow_mul]
 
@@ -877,7 +880,10 @@ theorem matchesPlan_globalDim {plan : List (Sidorenko.Pair × StepSig)}
       have hg : sig.1.g = Sidorenko.indicator (Sidorenko.spanPrefix K Sidorenko.allPairs xs) ex.2 := by
         rw [← hkind]; exact hbits.1
       simp only [Sidorenko.spanPrefix, Sidorenko.allPairs, ite_true, planGlobalDim]
-      rw [ite_eq_left rfl, Sidorenko.finrank_insert, ih hrest, hg]
+      rw [show (if true = true then (K ∙ ex.2) ⊔ Sidorenko.spanPrefix K Sidorenko.allPairs xs
+            else Sidorenko.spanPrefix K Sidorenko.allPairs xs) =
+          (K ∙ ex.2) ⊔ Sidorenko.spanPrefix K Sidorenko.allPairs xs from rfl,
+        Sidorenko.finrank_insert, ih hrest, hg]
 
 theorem matchesPlan_localDim {plan : List (Sidorenko.Pair × StepSig)}
     {xs : List (Sidorenko.Entry E)} (hm : MatchesPlan ω plan xs)
@@ -941,7 +947,8 @@ theorem matchesPlan_residualSum {plan : List (Sidorenko.Pair × StepSig)}
       simp only [Sidorenko.termsAfter, List.append_nil, List.map_cons, List.sum_cons,
         planResidualSum]
       rw [ih hrest hsr]
-      simp only [Sidorenko.Term.residual, Sidorenko.termOf, hkind, hw, hv1, hv2, hpi]
+      cases hk : sig.1 <;>
+        simp only [Sidorenko.Term.residual, Sidorenko.termOf, hkind, hk, hw, hv1, hv2, hpi]
 
 theorem matchesPlan_defect {plan : List (Sidorenko.Pair × StepSig)}
     {xs : List (Sidorenko.Entry E)} (hm : MatchesPlan ω plan xs) :
@@ -1037,6 +1044,8 @@ theorem step_card_le [Fintype K] [Finite E] (hω : ω.Nondegenerate)
     cases hk : sig.1 with
     | global =>
       refine hbound_sub (ω.orthogonal (A ⊔ B)) _ ?_ (fun x hx => hx.1)
+      have hpi_le : sig.2.val ≤ planLocalDim e.1 rest := by
+        rw [← hpi, ← hv1]; exact Submodule.finrank_mono inf_le_left
       have hsup := Submodule.finrank_sup_add_finrank_inf_eq A B
       rw [hv1, hv2, hpi] at hsup
       rw [ω.finrank_orthogonal hω (A ⊔ B), ← hD]
@@ -1045,6 +1054,7 @@ theorem step_card_le [Fintype K] [Finite E] (hω : ω.Nondegenerate)
       refine hbound_sub (A ⊓ B) _ (by simpa [stepChoiceExp, hk] using hpi) ?_
       intro x hx
       have hbits := Sidorenko.typeOf_bits (K := K) xs e x
+      dsimp only at hbits
       rw [hx.2.1, hk] at hbits
       have hi1 : Sidorenko.indicator A x = 0 := hbits.2.1.symm
       have hi2 : Sidorenko.indicator B x = 0 := hbits.2.2.symm
@@ -1057,6 +1067,7 @@ theorem step_card_le [Fintype K] [Finite E] (hω : ω.Nondegenerate)
       refine hbound_sub B _ (by simpa [stepChoiceExp, hk] using hv2) ?_
       intro x hx
       have hbits := Sidorenko.typeOf_bits (K := K) xs e x
+      dsimp only at hbits
       rw [hx.2.1, hk] at hbits
       have hi2 : Sidorenko.indicator B x = 0 := hbits.2.2.symm
       classical
@@ -1065,6 +1076,7 @@ theorem step_card_le [Fintype K] [Finite E] (hω : ω.Nondegenerate)
       refine hbound_sub A _ (by simpa [stepChoiceExp, hk] using hv1) ?_
       intro x hx
       have hbits := Sidorenko.typeOf_bits (K := K) xs e x
+      dsimp only at hbits
       rw [hx.2.1, hk] at hbits
       have hi1 : Sidorenko.indicator A x = 0 := hbits.2.1.symm
       classical
@@ -1073,6 +1085,7 @@ theorem step_card_le [Fintype K] [Finite E] (hω : ω.Nondegenerate)
       refine hbound_sub G _ (by simpa [stepChoiceExp, hk] using hw) ?_
       intro x hx
       have hbits := Sidorenko.typeOf_bits (K := K) xs e x
+      dsimp only at hbits
       rw [hx.2.1, hk] at hbits
       have hig : Sidorenko.indicator G x = 0 := hbits.1.symm
       classical
@@ -1234,7 +1247,7 @@ theorem plan_exp_identity {D : ℕ} (hD : 2 * D = finrank K E)
       have hdef_cast :
           (planDefect ((e, sig) :: rest) : ℝ) =
             (planDefect rest : ℝ) + (sig.1.singleBit : ℝ) + 2 * (sig.1.bothBit : ℝ) := by
-        simp [planDefect]; ring
+        simp [planDefect]
       rw [hdef_cast]
       have hres_cast :
           (planResidualSum ((e, sig) :: rest) : ℝ) =
@@ -1243,16 +1256,17 @@ theorem plan_exp_identity {D : ℕ} (hD : 2 * D = finrank K E)
               | .left   | .right => (planLocalDim e.1 rest : ℝ) + (planLocalDim e.2 rest : ℝ)
               | .both            => (planGlobalDim rest : ℝ) + (planLocalDim e.1 rest : ℝ) +
                   (planLocalDim e.2 rest : ℝ)) + (planResidualSum rest : ℝ) := by
-        cases sig.1 <;> simp [planResidualSum]
+        cases sig.1 <;> simp [planResidualSum] <;> ring
       rw [hres_cast]
-      cases hk : sig.1 with
+      rcases sig with ⟨k, pi⟩
+      cases hk : k with
       | global =>
-        have hc : (stepChoiceExp D e (Sidorenko.Kind.global, sig.2) rest : ℝ) =
+        have hc : (stepChoiceExp D e (Sidorenko.Kind.global, pi) rest : ℝ) =
             2 * (D : ℝ) - ((planLocalDim e.1 rest : ℝ) + (planLocalDim e.2 rest : ℝ) -
-              (sig.2.val : ℝ)) := by
+              (pi.val : ℝ)) := by
           simp only [stepChoiceExp]
           rw [Nat.cast_sub hsup_le,
-            Nat.cast_sub (show sig.2.val ≤ planLocalDim e.1 rest + planLocalDim e.2 rest by omega)]
+            Nat.cast_sub (show pi.val ≤ planLocalDim e.1 rest + planLocalDim e.2 rest by omega)]
           push_cast; rfl
         simp only [Sidorenko.Kind.l₁, Sidorenko.Kind.l₂, Sidorenko.Kind.singleBit,
           Sidorenko.Kind.bothBit, hk, Nat.cast_zero, Nat.cast_one] at hih ⊢
@@ -1421,8 +1435,19 @@ theorem defect_pos_of_nondirect (h : Fin 33 → ℕ) (hh : ∀ e, h e = 0 ∨ h 
         (Sidorenko.placedBothCount (K := K) (toOptionBasis ω h L b))).sum :=
     Sidorenko.placed_defect_profile_identity (K := K) (toOptionBasis ω h L b)
   rw [hid] at hsub
-  have hsubZ := Int.ofNat_le.mpr hsub
-  push_cast at hsubZ
+  have hsum_int : ∀ l : List Sidorenko.Step,
+      (((l.map fun s => s.kind.singleBit).sum : ℕ) : ℤ) =
+        (l.map fun s => (s.kind.singleBit : ℤ)).sum := by
+    intro l; induction l with
+    | nil => rfl
+    | cons _ _ ih => simp [ih]
+  have hsubZ : (1 : ℤ) ≤
+      ((Sidorenko.stepsAfter K [] xs).map fun s => (s.kind.singleBit : ℤ)).sum +
+        2 * ((Sidorenko.searchOrder.map
+          (Sidorenko.placedBothCount (K := K) (toOptionBasis ω h L b))).sum : ℤ) := by
+    have h1 := Int.ofNat_le.mpr hsub
+    rw [Int.ofNat_add, Int.ofNat_mul, hsum_int] at h1
+    exact h1
   exact hsubZ
 
 theorem placed_bothCount_eq_step_bothBit (basis : Sidorenko.Pair → Option (E × E)) :
@@ -1532,9 +1557,9 @@ theorem nondirectPairProfile_card_bound_of_transfer
         extractSigs (K := K) (Sidorenko.placed (toOptionBasis ω h x.1 x.2)) := by
     apply List.ext_getElem
     · rw [List.length_ofFn, extractSigs_length]
-      have h := congrArg List.length (placed_toOptionBasis_map_fst ω h x.1 x.2)
+      have hlen_eq := congrArg List.length (placed_toOptionBasis_map_fst ω h x.1 x.2)
       have h' : (Sidorenko.placed (toOptionBasis ω h x.1 x.2)).length = es.length := by
-        simpa only [List.length_map] using h
+        simpa only [List.length_map] using hlen_eq
       exact h'.symm
     · intro i h1 h2
       simp [encodeSig]
@@ -1553,8 +1578,9 @@ theorem nondirectPairProfile_card_bound_of_transfer
     exact ⟨⟨xs, hmat⟩, hcont⟩
   have henc_inj : Function.Injective encode := by
     intro ⟨L₁, b₁⟩ ⟨L₂, b₂⟩ heq
-    have hLval : L₁.val.val = L₂.val.val :=
-      congrArg (fun z : Σ ss, PlanFiber ss => fun a => (z.2.2 a).val) heq
+    have hLval : L₁.val.val = L₂.val.val := by
+      have hsub := congrArg (fun z : Σ ss, PlanFiber ss => fun a => (z.2.2 a).val) heq
+      simpa only [encode] using hsub
     have hL : L₁ = L₂ := Subtype.ext (Subtype.ext hLval)
     subst hL
     have hxs : Sidorenko.placed (toOptionBasis ω h L₁ b₁) =
@@ -1652,26 +1678,45 @@ theorem nondirectPairProfile_card_bound_of_transfer
           (planChoiceExp D (planOf ss) : ℝ) +
               containmentExponent D (fun a => planLocalDim a (planOf ss)) ≤
             -(D : ℝ) + (C : ℝ) + 4 * (m : ℝ) := by
-        have htrR : -(D : ℝ) *
-            ((((Sidorenko.stepsAfter K [] xs₀).map fun s => s.kind.singleBit).sum : ℤ) +
-              2 * ((Sidorenko.searchOrder.map
-                (Sidorenko.placedBothCount (K := K) (toOptionBasis ω h L₀ b₀))).sum : ℤ) : ℤ) +
-            (-2 * (m : ℝ) +
-              (((Sidorenko.termsAfter K [] xs₀).map Sidorenko.Term.residual).sum : ℤ)) -
-            2 * (m : ℝ) ≤ -(D : ℝ) + (C : ℝ) := by
-          have := (Int.cast_le (R := ℝ)).mpr htr
-          push_cast [hm_eq] at this
-          linarith
-        rw [hboth_eq] at htrR
+        have htrR := (Int.cast_le (R := ℝ)).mpr htr
+        have hdef_nat : planDefect (planOf ss) =
+            ((Sidorenko.stepsAfter K [] xs₀).map fun s => s.kind.singleBit).sum +
+              2 * (Sidorenko.searchOrder.map
+                (Sidorenko.placedBothCount (K := K) (toOptionBasis ω h L₀ b₀))).sum := by
+          rw [hboth_eq]; exact hdef_eq.symm
         have hdefR : (planDefect (planOf ss) : ℝ) =
-            (((Sidorenko.stepsAfter K [] xs₀).map fun s => s.kind.singleBit).sum : ℝ) +
-            2 * (((Sidorenko.stepsAfter K [] xs₀).map fun s => s.kind.bothBit).sum : ℝ) := by
-          exact_mod_cast hdef_eq.symm
+            ((((Sidorenko.stepsAfter K [] xs₀).map fun s => s.kind.singleBit).sum : ℕ) : ℝ) +
+              2 * (((Sidorenko.searchOrder.map
+                (Sidorenko.placedBothCount (K := K) (toOptionBasis ω h L₀ b₀))).sum : ℕ) : ℝ) := by
+          have := congrArg (Nat.cast (R := ℝ)) hdef_nat
+          simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using this
         have hresR : (planResidualSum (planOf ss) : ℝ) =
-            (((Sidorenko.termsAfter K [] xs₀).map Sidorenko.Term.residual).sum : ℝ) := by
-          exact_mod_cast hres_eq.symm
-        push_cast at htrR
-        linarith [hexp_id, hdefR, hresR]
+            ((((Sidorenko.termsAfter K [] xs₀).map Sidorenko.Term.residual).sum : ℤ) : ℝ) :=
+          congrArg (Int.cast (R := ℝ)) hres_eq.symm
+        have hsum_int : ∀ l : List Sidorenko.Step,
+            (((l.map fun s => s.kind.singleBit).sum : ℕ) : ℤ) =
+              (l.map fun s => (s.kind.singleBit : ℤ)).sum := by
+          intro l; induction l with
+          | nil => rfl
+          | cons _ _ ih => simp [ih]
+        have hcast_lhs :
+            ((-(D : ℤ) *
+              (((Sidorenko.stepsAfter K [] xs₀).map fun s => (s.kind.singleBit : ℤ)).sum +
+                2 * ((Sidorenko.searchOrder.map
+                  (Sidorenko.placedBothCount (K := K) (toOptionBasis ω h L₀ b₀))).sum : ℤ)) +
+              (-2 * (Sidorenko.placedActiveCount (toOptionBasis ω h L₀ b₀) : ℤ) +
+                ((Sidorenko.termsAfter K [] xs₀).map Sidorenko.Term.residual).sum) -
+              2 * (Sidorenko.placedActiveCount (toOptionBasis ω h L₀ b₀) : ℤ) : ℤ) : ℝ) =
+            -(D : ℝ) * (planDefect (planOf ss) : ℝ) +
+              (planResidualSum (planOf ss) : ℝ) - 4 * (m : ℝ) := by
+          rw [← hsum_int, hm_eq, hdefR, hresR]
+          simp only [Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_neg, Int.cast_natCast,
+            Int.cast_ofNat]
+          ring
+        have hcast_rhs : ((-(D : ℤ) + C : ℤ) : ℝ) = -(D : ℝ) + (C : ℝ) := by
+          simp only [Int.cast_add, Int.cast_neg, Int.cast_natCast]
+        rw [hcast_lhs, hcast_rhs] at htrR
+        linarith [hexp_id]
       calc
         (Nat.card {x : Total // encodeSig x = ss} : ℝ)
           ≤ (Nat.card (PlanFiber ss) : ℝ) := hcard_le
