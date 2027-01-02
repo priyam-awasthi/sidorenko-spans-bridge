@@ -1,13 +1,14 @@
-# Sidorenko Spans Bridge (`R ≤ 28·d` → `NonDirectPairProfile` count)
+# Sidorenko Spans Bridge
 
-A Lean `v4.34.1` proof package that directly connects `Sidorenko.placed_residual_constant_28`
-(and its offset refinements from `mvp593/math`) to OpenAI's exact `NonDirectPairProfile`
-cardinality bound in `OAI/Combinatorics/Sidorenko/Spans.lean`, answering the unlock condition
-from [bigospeedrun/verifier#442](https://github.com/bigospeedrun/verifier/issues/442).
+This Lean 4 project asks how a bound on the residual term in one proof can tighten the count of pair profiles in another. The target is to replace the constant 1575 in the exponent with 28, then tighten it to 20 or 13 under the dimension assumptions below.
+
+The bridge connects `Sidorenko.placed_residual_constant_28` and its refinements from `mvp593/math` to the `NonDirectPairProfile` count in OpenAI’s `OAI/Combinatorics/Sidorenko/Spans.lean`. See [the original question](https://github.com/bigospeedrun/verifier/issues/442).
+
+**Build status.** The [Lean 4.34.1 check at c326ddc](https://github.com/priyam-awasthi/sidorenko-spans-bridge/actions/runs/53071087006) failed. The table lists the intended bounds pending a successful build and axiom audit.
 
 ## Main Theorems (`Bridge/SpansBridge.lean`)
 
-All bounds hold over any finite field `K` with `(2 : K) ≠ 0`, any finite-dimensional symplectic
+The statements below assume any finite field `K` with `(2 : K) ≠ 0`, any finite-dimensional symplectic
 space `(E, ω)` of dimension `2 * D`, and any pair-dimension profile `h : Fin 33 → ℕ` with
 `∀ e, h e = 0 ∨ h e = 2` supported on the 28 separation-1 pairs
 (`∀ e, separationCount e = 1 ∨ h e = 0`):
@@ -61,10 +62,7 @@ byte-for-byte unmodified. The 7 `mvp593/math` files use only minimal Mathlib imp
 
 ## Local Checks & CI Status
 
-> **Important:** `lean`/`lake` toolchains are NOT installed in the staging environment, so
-> `lake build Bridge && lake env lean Audit.lean` has **not** yet been executed locally.
-> Run `.github/workflows/lean-check.yml` on GitHub Actions to verify compilation and confirm
-> only `[propext, Classical.choice, Quot.sound]` appear before opening the follow-up issue.
+To reproduce the Lean check, run `lake build Bridge && lake env lean Audit.lean`. Check that the audit lists only `propext`, `Classical.choice` and `Quot.sound`.
 
 Checks run locally (both PASS):
 ```sh
